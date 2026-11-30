@@ -388,4 +388,5 @@ continuam abaixo como histórico.
 | 2026.474 | **Início mais rápido.** A conta do vencimento das faturas, usada centenas de vezes pela tela Início, pelo orçamento e pelo fluxo, ficou cerca de 40 vezes mais rápida, com o mesmo resultado. Migration 150. |
 | 2026.475 | **Só o diário do projeto**: registro da migration 150 aplicada e dos tempos medidos. Nenhuma mudança no app. |
 | 2026.476 | **Categoria no computador sem faixa cortada.** Ao escolher a categoria no "Novo lançamento" pelo computador, a lista abre larga e legível, com os nomes, em vez de uma faixa estreita presa na lateral. |
+| 2026.477 | **Fatura impressa com o título.** Ao imprimir a fatura do cartão (inclusive pelo ícone no iPad), a folha passa a sair com o nome do cartão, o mês, o fechamento e o vencimento. Antes só saíam os lançamentos. |
 | — (#199) | **Dependência do CI:** `actions/setup-node` da 4 para a 7 (só os workflows; mergeado em 10/11/2026 sem versão própria). |

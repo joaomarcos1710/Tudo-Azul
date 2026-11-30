@@ -13,7 +13,9 @@
 
 @media print {
   body { background: #fff !important; }
-  aside, header, nav[aria-label="Principal no celular"], button { display: none !important; }
+  /* Só o que é do aplicativo (menu e botões). Nunca "header": o título de cada tela é um <header>, e a fatura impressa saía
+     sem o nome do cartão, o mês e as datas (dono, 30/11/2026). A faixa do aplicativo no celular se esconde com print:hidden. */
+  aside, nav[aria-label="Principal no celular"], button { display: none !important; }
   main { max-width: none !important; padding: 0 !important; }
   article, section, [class*="shadow"] { box-shadow: none !important; }
   a { color: inherit !important; text-decoration: none !important; }

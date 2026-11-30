@@ -27,6 +27,7 @@ atualizado: 2026-11-18
 
 ## Conferências suas (no app)
 - [ ] **Cartões: "+ Lançamento" em folha (#307; na fatura o botão virou flutuante na #449, 20/11/2026, então conferir o botão redondo no canto inferior direito)**: ver no iPhone e no computador a página do cartão e a da fatura (menu, folha, Esc, foco). Pendência registrada: com a tecla D/R o foco volta a quem estava focado antes, não ao botão (igual a Lançamentos); Pagar fatura ainda abre inline (a PR #306 mexe nele).
+- [ ] **Imprimir a fatura no iPad pelo ícone (#477)**: conferir que a folha sai com o nome do cartão, o mês, o fechamento e o vencimento. Se o iOS não abrir a impressão dentro do ícone, a saída seria gerar um PDF da fatura (mudança maior, só com seu "pode"); não foi testado em impressão real.
 - [ ] Cartão criado com saldo atual: a fatura nova **não** aparece como paga sem você pagar.
 - [ ] Menu "Mais", olho de ocultar valores, editar valor com a máscara ligada.
 - [ ] Início e Análises no celular e no iPad (#57).
