@@ -270,7 +270,7 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between bg-marinho pb-2 pl-4 pr-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
+        <header className="flex items-center justify-between bg-marinho pb-2 pl-4 pr-2 pt-[max(0.5rem,env(safe-area-inset-top))] print:hidden md:hidden">
           <Marca tamanho={28} claro />
           <div className="flex items-center"><BotaoOcultarValores claro /></div>
         </header>

@@ -144,7 +144,7 @@ PWA instalável · versão `AAAA.E` · ocultar valores · valores sempre vindos 
 
 ### Cartões: modo de foco e ações da fatura (#204)
 - Na página dedicada `/cartoes/:id/fatura/:mes`, o menu lateral pode ser recolhido/expandido; a área da fatura ocupa a largura disponível e a navegação inferior some durante a análise.
-- Cabeçalho da fatura: pagar, nova despesa, nova receita e imprimir. Os lançamentos rápidos reaproveitam os formulários existentes e ficam associados ao cartão/fatura pelas regras do banco.
+- Cabeçalho da fatura: pagar, nova despesa, nova receita e imprimir. Os lançamentos rápidos reaproveitam os formulários existentes e ficam associados ao cartão/fatura pelas regras do banco. **Imprimir (#477, 30/11/2026):** a folha sai com o título da fatura (cartão, mês, fechamento, vencimento); só menu e botões ficam de fora.
 - O agrupamento diário e as setas de navegação entre faturas são preservados.
 - Resumo agregado por categoria, edição completa de lançamentos e movimentação entre faturas continuam fora desta fase, pois exigem RPCs e auditoria no banco.
 
