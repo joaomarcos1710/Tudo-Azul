@@ -289,12 +289,12 @@ select is((select market_value from public.investment_institution_totals(pg_temp
 
 -- data de corte
 select is(pg_temp.inst(pg_temp.fx('h'), pg_temp.dia(190)),
-          'BRL|(nulo)|600.10;BRL|Banco Digital Teste|250.55;BRL|Corretora Teste|151.38;BRL|Só Zerado Teste|80.00;USD|Corretora Teste|200.50;USD|(nulo)|50.05',
-          'D6 há 190 dias: o cofrinho ainda com 250,55 e o zerado ainda com 80,00; o arquivado (70,00 na época) não entra');
+          'BRL|(nulo)|600.10;BRL|Banco Digital Teste|250.55;BRL|Corretora Teste|221.38;BRL|Só Zerado Teste|80.00;USD|Corretora Teste|200.50;USD|(nulo)|50.05',
+          'D6 há 190 dias: o cofrinho ainda com 250,55, o zerado ainda com 80,00 e o hoje arquivado com os 70,00 que tinha (migration 151)');
 select is(pg_temp.inst_soma(pg_temp.fx('h'), pg_temp.dia(190)), pg_temp.tot(pg_temp.fx('h'), pg_temp.dia(190)), 'D6.1 há 190 dias a soma também = investment_totals');
-select is(pg_temp.inst_soma(pg_temp.fx('h'), pg_temp.dia(190)), 'BRL|1082.03;USD|250.55', 'D6.2 e vale 1.082,03 e 250,55');
+select is(pg_temp.inst_soma(pg_temp.fx('h'), pg_temp.dia(190)), 'BRL|1152.03;USD|250.55', 'D6.2 e vale 1.152,03 e 250,55');
 select is(pg_temp.inst(pg_temp.fx('h'), pg_temp.dia(240)),
-          'BRL|(nulo)|600.10;BRL|Banco Digital Teste|250.55;BRL|Corretora Teste|151.38;BRL|Só Zerado Teste|80.00;USD|Corretora Teste|200.50;USD|(nulo)|50.05',
+          'BRL|(nulo)|600.10;BRL|Banco Digital Teste|250.55;BRL|Corretora Teste|221.38;BRL|Só Zerado Teste|80.00;USD|Corretora Teste|200.50;USD|(nulo)|50.05',
           'D7 no dia da primeira compra já conta (data de corte inclusive)');
 select is((select count(*) from public.investment_institution_totals(pg_temp.fx('h'), pg_temp.dia(241))), 0::bigint, 'D7.1 na véspera não há linha');
 select is((select count(*) from public.investment_institution_totals(pg_temp.fx('h'), null)), 0::bigint, 'D7.2 data nula: zero linhas, sem erro');
