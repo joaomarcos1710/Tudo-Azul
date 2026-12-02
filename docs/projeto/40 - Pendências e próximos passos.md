@@ -8,6 +8,21 @@ atualizado: 2026-11-18
 >
 > **Rodada de 20/11/2026, seção Investimentos (4 seções, 54 itens abertos):** li todos e conferi no código, nas migrations e no banco de produção (só leitura). **Nenhum item pôde ser fechado com prova**: são limites conhecidos, decisões do dono, backlog de redesenho ou dependem de você (a chave da brapi e a primeira busca de cotação). Só **anotei** três linhas: o seletor de período do gráfico já existe (6, 12 e 24 meses), o estado de produção da cotação da bolsa (0 cotações, sem chave no cofre, 0 ativos ligados) e que o "+ Lançamento" da fatura virou botão flutuante. As demais seções não foram revalidadas nesta rodada.
 
+## Revisão completa de 30/11/2026 (o que ficou aberto)
+Oito agentes só de leitura. Corrigido na #478 (migration 151): gastos por pessoa, consignado nos avisos, patrimônio histórico com ativo arquivado e exclusão de conta com reserva.
+- [ ] **Aplicar a migration 151 em produção** (simular, ler o log, aplicar), depois do merge da #478 e com o "pode" do dono.
+- [ ] **Repositório público no GitHub** (confirmado em 30/11): código e diário abertos a qualquer pessoa; `25 - Guia GitHub` diz "privado". Decisão do dono: tornar privado ou limpar o diário.
+- [ ] **`main` sem proteção de branch** (confirmado em 30/11): merge só com o "pode" e CI verde são convenção, nada impede push direto.
+- [ ] **Backup e restauração**: nunca conferidos no painel do Supabase (item antigo, mais abaixo); a exportação do app não restaura.
+- [ ] **Proteção contra senha vazada** desligada no Supabase (aviso do painel em 30/11).
+- [ ] Só quem criou a reserva consegue editá-la (`reserves_update` exige `created_by = auth.uid()`); latente, a tela só cria.
+- [ ] Token do convite (`/convite#...`) e, possivelmente, o da sessão vão ao Sentry nas transações de desempenho (falta `beforeSendTransaction`).
+- [ ] `card_bill_due` engole a recusa de um cartão (`raise warning`) e devolve sucesso; caminho difícil pela tela.
+- [ ] Sem ESLint (`lint` = `tsc`): ninguém confere dependências de hooks. Sem teste em navegador real (a impressão da #477 não pôde ser confirmada).
+- [ ] `src/lib/dividas.ts`: de 15 chamadas ao banco, só uma tem teste no front.
+- [ ] Este arquivo tem cerca de mil linhas e mais de 300 itens abertos: partir em "Agora" (até 15 itens) e arquivo.
+- [ ] Para abrir a outras famílias (avaliação dos três "clientes"): importar extrato ou fatura, termos e política de privacidade, excluir todos os dados sozinho, uma pessoa em mais de uma família, orientação inicial.
+
 ## Decisões suas
 **Índice das decisões que estão espalhadas pelo arquivo** (só ponteiros; o item de verdade fica na seção citada, e o `[ ]` vale lá):
 - ~~**Meli+ e assinaturas que cobram a cada ~30 dias**~~ — decidido em 18/11/2026: o Meli+ fica mensal no dia 17 (#438).

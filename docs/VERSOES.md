@@ -389,4 +389,5 @@ continuam abaixo como histórico.
 | 2026.475 | **Só o diário do projeto**: registro da migration 150 aplicada e dos tempos medidos. Nenhuma mudança no app. |
 | 2026.476 | **Categoria no computador sem faixa cortada.** Ao escolher a categoria no "Novo lançamento" pelo computador, a lista abre larga e legível, com os nomes, em vez de uma faixa estreita presa na lateral. |
 | 2026.477 | **Fatura impressa com o título.** Ao imprimir a fatura do cartão (inclusive pelo ícone no iPad), a folha passa a sair com o nome do cartão, o mês, o fechamento e o vencimento. Antes só saíam os lançamentos. |
+| 2026.478 | **Quatro consertos da revisão de 30/11.** Gastos por pessoa deixa de somar despesa planejada e conta em outra moeda. O consignado sai dos avisos de "a pagar" e "vencido" do Início e do aviso diário. O patrimônio de meses passados não muda mais quando um ativo é arquivado. Excluir a conta passa a funcionar para quem criou uma reserva. Migration 151. |
 | — (#199) | **Dependência do CI:** `actions/setup-node` da 4 para a 7 (só os workflows; mergeado em 10/11/2026 sem versão própria). |

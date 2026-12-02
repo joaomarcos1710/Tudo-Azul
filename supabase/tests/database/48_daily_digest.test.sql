@@ -47,7 +47,8 @@ insert into public.transactions (household_id, account_id, category_id, type, am
   (pg_temp.fx('h'), pg_temp.fx('conta'), pg_temp.fx('cat'), 'expense', 999.00, pg_temp.hoje() + 5, 'planned', 'Futuro');
 -- parcela de dívida vencida ontem, sem baixa (boleto)
 insert into fixture select 'div', public.create_debt('Imóvel', 'financing', pg_temp.hoje() - 60, 3000);
-select public.debt_contract_set(pg_temp.fx('div'), 'Banco', null, 3, 3, 1000.00, 1, 'boleto', null, pg_temp.hoje() - 1);
+-- dia de vencimento que nunca é hoje (no dia 1 ou 28 a parcela cairia no dia de hoje e contaria como "de hoje")
+select public.debt_contract_set(pg_temp.fx('div'), 'Banco', null, 3, 3, 1000.00, case when extract(day from pg_temp.hoje()) = 28 then 27 else 28 end, 'boleto', null, pg_temp.hoje() - 1);
 
 -- 1. is_member ---------------------------------------------------------------
 select ok(private.is_member(pg_temp.fx('h')), 'M1 dono é membro');

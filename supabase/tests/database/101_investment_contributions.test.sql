@@ -425,7 +425,7 @@ select public.investment_operation_record(pg_temp.fx('arq'), pg_temp.dia(230), '
 select is(pg_temp.lin('arq', pg_temp.dia(235)), '70.00|0.00|70.00|70.00|0.00', 'H2 antes de arquivar, a data em que ele tinha posição mostra a linha');
 select public.investment_asset_archive(pg_temp.fx('arq'));
 select is(pg_temp.lin('arq', pg_temp.hoje()), null, 'H2.1 arquivado: sem linha hoje');
-select is(pg_temp.lin('arq', pg_temp.dia(235)), null, 'H2.2 [documentado] e some também da data em que tinha posição (igual a investment_portfolio)');
+select is(pg_temp.lin('arq', pg_temp.dia(235)), '70.00|0.00|70.00|70.00|0.00', 'H2.2 mas continua na data em que tinha posição: arquivar não muda o passado (migration 151)');
 -- só com operação anulada
 select pg_temp.novo('anul', 'Só anulada de teste', 'equity');
 insert into fixture select 'anul_op', public.investment_operation_record(pg_temp.fx('anul'), pg_temp.dia(240), 'buy', 1, 90.00);
@@ -484,8 +484,8 @@ select results_eq(
   $$select currency_code, market_value from public.investment_totals(pg_temp.fx('h'), pg_temp.hoje()) order by 1$$,
   'I5.2 e o valor da linha total = investment_totals.market_value');
 select is(pg_temp.confere(pg_temp.fx('h'), pg_temp.hoje()), 'ok 12+2', 'I6 identidades conferidas (12 ativos + 2 totais)');
-select is(pg_temp.confere(pg_temp.fx('h'), pg_temp.dia(235)), 'ok 10+2',
-          'I6.1 e há 235 dias (fora anulações, ganhador e o arquivado; o zerado ainda aberto; 8 em reais + 2 em dólar)');
+select is(pg_temp.confere(pg_temp.fx('h'), pg_temp.dia(235)), 'ok 11+2',
+          'I6.1 e há 235 dias (fora anulações e ganhador; o zerado e o hoje arquivado ainda abertos; 9 em reais + 2 em dólar)');
 
 -- =====================================================================================================
 -- J: proventos não mudam nenhum número

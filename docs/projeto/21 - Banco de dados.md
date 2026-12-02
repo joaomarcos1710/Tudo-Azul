@@ -670,3 +670,14 @@ Arquivo `20261126100000_card_cycle_flat.sql`. `create or replace` de `private.ca
 - **Quem ganha:** tudo o que percorre assinaturas e faturas futuras: `dashboard_commitment_matrix`, `get_home_decision_month`, `card_pending_by_due`, `card_overview`, `card_linked_invoices`, `recurrence_materialize`.
 - **Regra daqui em diante:** função SQL chamada por linha não chama outra função SQL com `set search_path`; a conta vai inteira na própria função.
 - Testes: `144_card_cycle_flat.test.sql` (12 asserções): as três funções contra a fórmula antiga numa grade de 75 cartões (com e sem troca de dias) por dois anos de datas, valores conhecidos, e nenhuma delas chamando outra função de ciclo.
+
+## Quatro consertos da revisão de 30/11 (migration 151, PR #478, **ainda não aplicada em produção**)
+
+Arquivo `20261130200000_audit_value_fixes.sql`. Só `create or replace` de funções que já existiam e troca de duas chaves estrangeiras; nenhuma função nova, `00_audit` não muda.
+
+- **`public.monthly_expenses_by_person`**: passa a exigir `status = 'paid'` e conta em BRL nos lançamentos, e o estorno de compra abate mesmo sem fatura (o `join` com `debt_invoices` saiu). Antes somava planejado e outra moeda.
+- **`public.home_alerts` e `public.daily_digest`**: o bloco das parcelas de contrato ganhou `d.payment_method is distinct from 'payroll'`. `get_home_decision_month` lê os riscos de `home_alerts`, então muda junto.
+- **`public.investment_portfolio`**: saíram os dois filtros `a.active`. A posição na data de corte decide; ativo arquivado tem posição zero hoje (`investment_asset_archive` exige), então o valor atual não muda. `net_worth_with_assets` e `home_indicators` passam a dar o mesmo passado que `investment_history`. Muda junto, em datas passadas, quem lê a carteira: `investment_institution_totals`, `investment_totals` e `investment_contributions` voltam a mostrar o ativo hoje arquivado na data em que ele tinha posição (como já faziam com o ativo zerado). Os testes 100 (D6, D6.2, D7) e 101 (H2.2, I6.1) descreviam o sumiço como limite conhecido e foram atualizados.
+- **`reserves.created_by` e `reserve_allocations.created_by`**: de `not null ... on delete restrict` para anulável com `on delete set null`, como as outras tabelas (migration de 07/11). `private.reserves_guard` e `private.reserve_allocations_guard` aceitam só essa alteração (autoria vira nula) e só quando o perfil de quem criou não existe mais; o livro de reservas segue imutável para todo o resto.
+- Testes: `145_expenses_by_person_paid_brl` (4), `146_alerts_without_payroll` (7), `147_portfolio_archived_history` (6), `148_account_delete_with_reserve` (10). Cada um falha sem a migration.
+
