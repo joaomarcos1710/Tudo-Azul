@@ -90,8 +90,10 @@ export function LinhasMensais({ titulo, meses, series }: { titulo: string; meses
         {series.map((s) => s.valores.map((v, i) => v !== null && (
           <circle key={`${s.id}-${i}`} cx={x(i)} cy={y(v)} r={ativo === i ? 5 : 4} fill={s.cor} stroke={COR_CONTORNO} strokeWidth="2" />
         )))}
+        {/* contorno branco atrás do nome: quando as linhas da ponta se cruzam, o texto continua legível por cima delas */}
         {rotulos.map((r) => (
-          <text key={r.id} x={x(r.i) - 8} y={r.yv} textAnchor="end" fontSize="13" fontWeight="600" className="fill-marinho">{r.nome}</text>
+          <text key={r.id} x={x(r.i) - 8} y={r.yv} textAnchor="end" fontSize="13" fontWeight="600" className="fill-marinho"
+            stroke={COR_CONTORNO} strokeWidth="4" strokeLinejoin="round" paintOrder="stroke">{r.nome}</text>
         ))}
         {ativo !== null && <line x1={x(ativo)} x2={x(ativo)} y1={topo} y2={A - base} stroke={COR_EIXO} strokeWidth="1" strokeDasharray="3 3" />}
         <rect x={esq} y={topo} width={L - esq - dir} height={A - topo - base} fill="transparent"
