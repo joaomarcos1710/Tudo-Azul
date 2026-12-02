@@ -671,7 +671,7 @@ Arquivo `20261126100000_card_cycle_flat.sql`. `create or replace` de `private.ca
 - **Regra daqui em diante:** função SQL chamada por linha não chama outra função SQL com `set search_path`; a conta vai inteira na própria função.
 - Testes: `144_card_cycle_flat.test.sql` (12 asserções): as três funções contra a fórmula antiga numa grade de 75 cartões (com e sem troca de dias) por dois anos de datas, valores conhecidos, e nenhuma delas chamando outra função de ciclo.
 
-## Quatro consertos da revisão de 30/11 (migration 151, PR #478, **ainda não aplicada em produção**)
+## Quatro consertos da revisão de 30/11 (migration 151, PR #478, **aplicada em 02/12/2026**, execução 46790463519)
 
 Arquivo `20261130200000_audit_value_fixes.sql`. Só `create or replace` de funções que já existiam e troca de duas chaves estrangeiras; nenhuma função nova, `00_audit` não muda.
 
@@ -681,7 +681,7 @@ Arquivo `20261130200000_audit_value_fixes.sql`. Só `create or replace` de funç
 - **`reserves.created_by` e `reserve_allocations.created_by`**: de `not null ... on delete restrict` para anulável com `on delete set null`, como as outras tabelas (migration de 07/11). `private.reserves_guard` e `private.reserve_allocations_guard` aceitam só essa alteração (autoria vira nula) e só quando o perfil de quem criou não existe mais; o livro de reservas segue imutável para todo o resto.
 - Testes: `145_expenses_by_person_paid_brl` (4), `146_alerts_without_payroll` (7), `147_portfolio_archived_history` (6), `148_account_delete_with_reserve` (10). Cada um falha sem a migration.
 
-## Assinatura com preço novo termina na última cobrança (migration 152, PR #479, **ainda não aplicada em produção**)
+## Assinatura com preço novo termina na última cobrança (migration 152, PR #479, **aplicada em 02/12/2026**, execução 46799799830)
 
 Arquivo `20261202120000_card_subscription_change_ends_at_last.sql`. `create or replace` de `public.card_scheduled_from_here`, mesma assinatura e grants; `00_audit` não muda.
 
