@@ -681,3 +681,11 @@ Arquivo `20261130200000_audit_value_fixes.sql`. Só `create or replace` de funç
 - **`reserves.created_by` e `reserve_allocations.created_by`**: de `not null ... on delete restrict` para anulável com `on delete set null`, como as outras tabelas (migration de 07/11). `private.reserves_guard` e `private.reserve_allocations_guard` aceitam só essa alteração (autoria vira nula) e só quando o perfil de quem criou não existe mais; o livro de reservas segue imutável para todo o resto.
 - Testes: `145_expenses_by_person_paid_brl` (4), `146_alerts_without_payroll` (7), `147_portfolio_archived_history` (6), `148_account_delete_with_reserve` (10). Cada um falha sem a migration.
 
+## Assinatura com preço novo termina na última cobrança (migration 152, PR #479, **ainda não aplicada em produção**)
+
+Arquivo `20261202120000_card_subscription_change_ends_at_last.sql`. `create or replace` de `public.card_scheduled_from_here`, mesma assinatura e grants; `00_audit` não muda.
+
+- **Antes:** "desta em diante" (encerrar ou mudar) gravava `end_date = occurrence_date - 1` na regra antiga, a véspera da ocorrência escolhida. Entre a última cobrança antiga e essa véspera a regra ficava vigente sem nada a cobrar e entrava nos totais de Recorrentes junto com a nova.
+- **Agora:** `end_date = v_prev`, a última ocorrência que ficou na regra (agendada, cancelada ou já parcela), que a função já calculava. Nenhuma cobrança muda.
+- Testes: `149_card_subscription_change_ends_at_last` (6 asserções; sem a migration: duas regras vigentes e total mensal 96,80 em vez de 51,90); `90_card_scheduled_edit` ED25, ED28 e ED29 passaram à regra nova.
+
