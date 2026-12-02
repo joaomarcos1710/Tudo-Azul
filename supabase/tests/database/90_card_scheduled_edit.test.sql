@@ -102,7 +102,7 @@ insert into nota select 'antes', count(*)::text from public.card_scheduled_items
 select is(public.card_scheduled_from_here(pg_temp.item('r', pg_temp.hoje() + 31), 'end'), (select v::int from nota where k = 'antes'), 'ED23 encerrar daqui remove esta e as próximas agendadas');
 select is((select max(occurrence_date) from public.card_scheduled_items where recurrence_id = pg_temp.fx('r') and status = 'scheduled'), pg_temp.hoje() + 17,
   'ED24 as anteriores continuam (a última agendada é a de antes)');
-select is((select end_date from public.recurrences where id = pg_temp.fx('r')), pg_temp.hoje() + 30, 'ED25 a regra passa a terminar na véspera desta ocorrência');
+select is((select end_date from public.recurrences where id = pg_temp.fx('r')), pg_temp.hoje() + 24, 'ED25 a regra passa a terminar na última ocorrência que ficou (a cancelada de +24 conta; migration 152)');
 select public.card_scheduled_sync();
 select is((select count(*) from public.card_scheduled_items where recurrence_id = pg_temp.fx('r') and status = 'scheduled' and occurrence_date >= pg_temp.hoje() + 31), 0::bigint,
   'ED26 o sync não recria as próximas depois de encerrar');
@@ -118,8 +118,8 @@ insert into nota select 'm_antes', (select count(*)::text from public.card_sched
 -- muda a 2ª ocorrência em diante: valor 25,00 e uma data 3 dias depois
 select lives_ok(format($q$select public.card_scheduled_from_here(%L, 'update', %L, 25.00, 'Mensal nova', %L)$q$,
   pg_temp.item('m', (select v::date from nota where k = 'm_seg')), (select v::date + 3 from nota where k = 'm_seg'), pg_temp.fx('cat')), 'ED27 mudar daqui em diante');
-select is((select count(*) from public.recurrences where debt_id = pg_temp.fx('a') and description = 'Mensal'), 1::bigint, 'ED28 a regra antiga continua, agora encerrada na véspera');
-select is((select end_date from public.recurrences where id = pg_temp.fx('m')), (select v::date - 1 from nota where k = 'm_seg'), 'ED29 a antiga termina na véspera da ocorrência escolhida');
+select is((select count(*) from public.recurrences where debt_id = pg_temp.fx('a') and description = 'Mensal'), 1::bigint, 'ED28 a regra antiga continua, agora encerrada');
+select is((select end_date from public.recurrences where id = pg_temp.fx('m')), pg_temp.hoje() + 12, 'ED29 a antiga termina na última cobrança dela, antes da escolhida (migration 152)');
 select is((select count(*) from public.recurrences where debt_id = pg_temp.fx('a') and description = 'Mensal nova'), 1::bigint, 'ED30 nasce uma regra nova com os dados novos');
 select is((select amount from public.recurrences where description = 'Mensal nova'), 25.00::numeric, 'ED31 com o valor novo');
 select is((select start_date from public.recurrences where description = 'Mensal nova'), (select v::date + 3 from nota where k = 'm_seg'), 'ED32 começando na data nova');
