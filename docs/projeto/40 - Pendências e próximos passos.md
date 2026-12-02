@@ -10,7 +10,7 @@ atualizado: 2026-11-18
 
 ## Revisão completa de 30/11/2026 (o que ficou aberto)
 Oito agentes só de leitura. Corrigido na #478 (migration 151): gastos por pessoa, consignado nos avisos, patrimônio histórico com ativo arquivado e exclusão de conta com reserva.
-- [ ] **Aplicar a migration 151 em produção** (simular, ler o log, aplicar), depois do merge da #478 e com o "pode" do dono.
+- [x] **Aplicar a migration 151 em produção** (feito em 02/12/2026, execução 46790463519; a 152 também, execução 46799799830) (simular, ler o log, aplicar), depois do merge da #478 e com o "pode" do dono.
 - [ ] **Repositório público no GitHub** (confirmado em 30/11): código e diário abertos a qualquer pessoa; `25 - Guia GitHub` diz "privado". Decisão do dono: tornar privado ou limpar o diário.
 - [ ] **`main` sem proteção de branch** (confirmado em 30/11): merge só com o "pode" e CI verde são convenção, nada impede push direto.
 - [ ] **Backup e restauração**: nunca conferidos no painel do Supabase (item antigo, mais abaixo); a exportação do app não restaura.
