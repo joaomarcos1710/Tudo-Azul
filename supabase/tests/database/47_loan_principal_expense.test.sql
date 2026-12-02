@@ -83,7 +83,8 @@ select is(pg_temp.despesa_planejada(), 1000::numeric, 'V1.1 e a parcela volta pa
 
 -- cartão não muda: pagar fatura não é despesa (a compra já contou)
 insert into fixture select 'cartao', public.create_card('Cartão', pg_temp.ini() - 30, 500, 5, 12);
-select public.debt_pay(pg_temp.fx('cartao'), pg_temp.ini() + 1, pg_temp.fx('conta'), 300);
+-- hoje, não o dia 2 do mês: no dia 1 o dia 2 ainda é futuro e o pagamento é recusado
+select public.debt_pay(pg_temp.fx('cartao'), pg_temp.hoje(), pg_temp.fx('conta'), 300);
 select is(pg_temp.despesa_paga(), 0::numeric, 'K1 pagamento de cartão continua fora da despesa');
 
 -- consignado: desconto em folha não conta (o salário já entra líquido)
