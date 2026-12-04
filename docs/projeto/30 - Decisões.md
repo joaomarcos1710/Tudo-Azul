@@ -1080,3 +1080,9 @@ Pedido do dono, com prints do "Fluxo de caixa" do Organizze: página limpa com o
 
 **Por quê agora:** era a maior parte do tempo de todas as funções de saldo. Trocar as policies acelera tudo de uma vez, sem reescrever função de dinheiro nenhuma.
 
+## Projeção até 2035: o passado de cada item, calculada no banco (#481, 04/12/2026)
+
+**Decidido:** a linha pontilhada repete o que já se sabe, sem palpite de mercado. Dívida: a taxa do contrato e as parcelas planejadas do cronograma (quando o extrato traz o valor de cada parcela, ele vai para o cronograma com `debt_schedule_set_amounts`). Investimento: a média histórica da cota de cada ativo (ativo com menos de um ano de histórico fica sem rendimento) mais o aporte médio dos últimos 12 meses. Tudo calculado no banco; a tela só desenha. O fim é dez/2035, pedido do dono.
+
+**Por quê:** é a regra que o dono consegue conferir com o extrato, e mantém a regra do projeto de o front não somar dinheiro de relatório. Correção por índice (INPC do empréstimo Funcef, IPCA) e inflação real ficaram de fora: o valor em "dinheiro de hoje" usa 4% ao ano fixos, e a tela diz isso.
+

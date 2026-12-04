@@ -23,6 +23,16 @@ Oito agentes só de leitura. Corrigido na #478 (migration 151): gastos por pesso
 - [ ] Este arquivo tem cerca de mil linhas e mais de 300 itens abertos: partir em "Agora" (até 15 itens) e arquivo.
 - [ ] Para abrir a outras famílias (avaliação dos três "clientes"): importar extrato ou fatura, termos e política de privacidade, excluir todos os dados sozinho, uma pessoa em mais de uma família, orientação inicial.
 
+## Projeção até 2035 (#481, migration 153, 04/12/2026)
+- [x] Linha pontilhada até dez/2035 em Dívidas (por dívida) e em Investimentos (por moeda), com as premissas na tela.
+- [ ] **Aplicar a migration 153 em produção** (simular, ler o log, aplicar), depois do merge da #481 e com o "pode" do dono. Até lá as telas mostram só o histórico.
+- [ ] Depois de aplicada: gravar os 107 valores de parcela do extrato do empréstimo Funcef (n. 8 a 114) com `debt_schedule_set_amounts` e conferir o cronograma e a projeção na tela.
+- [ ] Atalho: inflação fixa de 4% ao ano no "dinheiro de hoje" (`investment_projection_monthly`); melhorar quando houver série de IPCA no banco.
+- [ ] Limite: a projeção da dívida não corrige por índice (o empréstimo Funcef é corrigido pelo INPC), então fica abaixo do extrato; melhorar se o dono quiser simular um índice.
+- [ ] Limite: `debt_contract_set` refaz o cronograma com valor único e apaga os valores por parcela; avisar na tela de contrato ou preservar os valores quando isso incomodar.
+- [ ] Limite: compra avulsa grande nos últimos 12 meses infla o aporte médio da projeção; um campo "aporte mensal previsto" por ativo resolveria, se o dono pedir.
+- [ ] Limite: com mais de 4 dívidas o gráfico mostra o total, e o total projetado só aparece se todas tiverem cronograma.
+
 ## Decisões suas
 **Índice das decisões que estão espalhadas pelo arquivo** (só ponteiros; o item de verdade fica na seção citada, e o `[ ]` vale lá):
 - ~~**Meli+ e assinaturas que cobram a cada ~30 dias**~~ — decidido em 18/11/2026: o Meli+ fica mensal no dia 17 (#438).

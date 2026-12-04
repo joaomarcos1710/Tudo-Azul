@@ -394,6 +394,26 @@ export async function historicoDividas(familiaId: string, hoje: string, meses = 
     const d = new Date(Date.UTC(a, m - 1 - (meses - 1 - i), 1))
     return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
   })
+  return { meses: lista, ...porDivida(data) }
+}
+
+/** Fim da linha pontilhada de projeção (pedido do dono, 04/12/2026), em Dívidas e em Investimentos. */
+export const FIM_PROJECAO = '2035-12-31'
+
+/**
+ * Saldo projetado de cada empréstimo/financiamento com cronograma, mês a mês até `ate` (debt_projection_monthly,
+ * migration 153). O mês de `hoje` é o saldo de hoje; os seguintes vêm prontos do banco (juros do contrato menos as
+ * parcelas planejadas). Mesmo formato do histórico, com os meses na ordem do banco.
+ */
+export async function projecaoDividas(familiaId: string, hoje: string, ate: string): Promise<HistoricoDividas> {
+  const { data, error } = await cliente().rpc('debt_projection_monthly', { p_household: familiaId, p_as_of: hoje, p_until: ate })
+  if (error) throw error
+  const meses = [...new Set(((data ?? []) as Record<string, unknown>[]).map((r) => r.month as string))]
+  return { meses, ...porDivida(data) }
+}
+
+/** Separa as linhas do banco (uma por mês e dívida, mais o total com debt_id nulo) por dívida. Não soma nada. */
+function porDivida(data: unknown): Omit<HistoricoDividas, 'meses'> {
   const total = new Map<string, Cents>()
   const porId = new Map<string, DividaNoTempo>()
   for (const r of (data ?? []) as Record<string, unknown>[]) {
@@ -404,6 +424,6 @@ export async function historicoDividas(familiaId: string, hoje: string, meses = 
     if (!porId.has(id)) porId.set(id, { id, nome: r.name as string, porMes: new Map() })
     porId.get(id)!.porMes.set(mes, valor)
   }
-  return { meses: lista, total, dividas: [...porId.values()] }
+  return { total, dividas: [...porId.values()] }
 }
 

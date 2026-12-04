@@ -644,6 +644,42 @@ export async function excluirAtivoComHistorico(
   return { operacoes: r?.operations ?? 0, avaliacoes: r?.valuations ?? 0, proventos: r?.distributions ?? 0 }
 }
 
+/** Um mês da projeção pontilhada (migration 153): valor projetado e o mesmo valor em dinheiro de hoje (inflação de 4% a.a.). */
+export interface PontoProjecao { mes: string; moeda: MoedaInvestimento; valor: Cents; valorHoje: Cents }
+
+/**
+ * Projeção da carteira até `ateData`, por moeda (investment_projection_monthly, migration 153). O mês de `hoje` é o valor
+ * de hoje; os seguintes vêm prontos do banco (cada ativo à média histórica da sua cota mais o aporte médio de 12 meses).
+ */
+export async function lerProjecaoInvestimentos(familiaId: string, hoje: string, ateData: string): Promise<PontoProjecao[]> {
+  const { data, error } = await db().rpc('investment_projection_monthly', { p_household: familiaId, p_as_of: hoje, p_until: ateData })
+  if (error) throw error
+  return ((data ?? []) as Record<string, unknown>[]).map((r) => ({
+    // o banco devolve AAAA-MM; vira AAAA-MM-01, como os meses de investment_history (PontoEvolucao), para o gráfico juntar as duas
+    mes: `${String(r.month)}-01`,
+    moeda: r.currency_code as MoedaInvestimento,
+    valor: centsFromDb(r.market_value as string | number),
+    valorHoje: centsFromDb(r.real_value as string | number),
+  }))
+}
+
+/** Premissa de um ativo na projeção: a taxa (fração ao ano, ex.: 0.0909) e o aporte mensal vêm do banco. */
+export interface PremissaProjecao { ativoId: string; nome: string; moeda: MoedaInvestimento; taxaAnual: number; aporteMensal: Cents; historicoDesde: string | null }
+
+/** As premissas por ativo (investment_projection_assumptions, migration 153), para a tela dizer de onde vem a linha. */
+export async function lerPremissasProjecao(familiaId: string, hoje: string): Promise<PremissaProjecao[]> {
+  const { data, error } = await db().rpc('investment_projection_assumptions', { p_household: familiaId, p_as_of: hoje })
+  if (error) throw error
+  return ((data ?? []) as Record<string, unknown>[]).map((r) => ({
+    ativoId: String(r.asset_id),
+    nome: String(r.name),
+    moeda: r.currency_code as MoedaInvestimento,
+    taxaAnual: Number(r.annual_rate),
+    aporteMensal: centsFromDb(r.monthly_contribution as string | number),
+    historicoDesde: r.history_from ? String(r.history_from) : null,
+  }))
+}
+
 /** Histórico mensal da carteira, calculado no banco e separado por moeda. */
 export async function listarHistoricoInvestimentos(
   familiaId: string, deData: string, ateData: string,

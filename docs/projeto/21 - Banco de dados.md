@@ -689,3 +689,13 @@ Arquivo `20261202120000_card_subscription_change_ends_at_last.sql`. `create or r
 - **Agora:** `end_date = v_prev`, a última ocorrência que ficou na regra (agendada, cancelada ou já parcela), que a função já calculava. Nenhuma cobrança muda.
 - Testes: `149_card_subscription_change_ends_at_last` (6 asserções; sem a migration: duas regras vigentes e total mensal 96,80 em vez de 51,90); `90_card_scheduled_edit` ED25, ED28 e ED29 passaram à regra nova.
 
+## Projeção até 2035 e valor por parcela (migration 153, PR #481, **ainda não aplicada**)
+
+Arquivo `20261204120000_projections_and_schedule_amounts.sql`. Quatro funções novas, todas só para `authenticated` (revogadas de `public` e `anon`); `00_audit` atualizado.
+
+- `debt_schedule_set_amounts(p_debt, p_items jsonb)` (SECURITY DEFINER, trava a dívida): `p_items` = `[{"number": 8, "amount": 2231.47}, …]`, de 1 a 1200 itens. Só empréstimo e financiamento; cada número tem que ser uma parcela **planejada** da dívida, senão nada é gravado (23514). Valor > 0, 2 casas, sem número repetido (22023). Devolve quantas parcelas mudaram. Limite: um `debt_contract_set` depois disso refaz o cronograma com valor único.
+- `debt_projection_monthly(p_household, p_as_of, p_until)` (INVOKER, até 20 anos): mês 0 = saldo de hoje (`debt_balances`); cada mês seguinte = saldo × (1 + taxa do contrato) − parcelas planejadas que vencem no mês (no primeiro mês, juros proporcionais aos dias que faltam). Nunca abaixo de zero. Só dívidas com saldo e parcela planejada depois de hoje; uma linha "Total" por mês (`debt_id` nulo). Não corrige por índice (INPC/IPCA).
+- `investment_projection_assumptions(p_household, p_as_of)` (INVOKER): por posição com quantidade, a taxa mensal = média geométrica do preço desde a primeira operação ou avaliação (0 com menos de 365 dias de histórico), a anual equivalente e o aporte médio = compras − vendas dos últimos 12 meses ÷ 12.
+- `investment_projection_monthly(p_household, p_as_of, p_until)` (INVOKER): por moeda, cada ativo cresce à sua taxa e recebe o aporte médio todo mês; `real_value` desconta 4% ao ano (atalho, ver Pendências).
+- Teste: `150_projections_and_schedule_amounts` (29 asserções: valores exatos, validações, negação de escrita direta, privilégios e isolamento entre famílias; sem a migration, 20 falham e 11 dão erro).
+

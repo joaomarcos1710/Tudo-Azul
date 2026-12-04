@@ -29,13 +29,14 @@ import type { Cents } from '../lib/format'
 import { valoresOcultos } from '../lib/privacidade'
 import { mensagemErroBanco } from '../lib/erros'
 import { GraficoEvolucao } from '../components/investimentos/GraficoEvolucao'
+import { FIM_PROJECAO } from '../lib/painel'
 import {
   CATEGORIAS_NOVO_ATIVO, CLASSES_ATIVO, MACROS, SUGESTOES_SUBCLASSE, TIPOS_PROVENTO, anularOperacaoInvestimento, arquivarAtivoInvestimento, codigoDaBolsa, criarAtivoInvestimento, definirCotacaoBolsaAtivo, definirInstituicaoAtivo, definirLiquidezAtivo, definirSubclasseAtivo, listarAportesInvestimentos, listarInstituicoesInvestimentos, listarLiquidezInvestimentos, listarTotalProventos, editarAtivoInvestimento, excluirAtivoComHistorico, excluirAtivoInvestimento,
-  juntarHistoricoEAportes, listarAlocacaoInvestimentos, listarAtivosInvestimento, listarExtratoAtivo, listarCarteiraInvestimentos, listarHistoricoAportes, listarHistoricoInvestimentos, listarProventosPorAtivo, macroDaClasse,
+  juntarHistoricoEAportes, lerPremissasProjecao, lerProjecaoInvestimentos, listarAlocacaoInvestimentos, listarAtivosInvestimento, listarExtratoAtivo, listarCarteiraInvestimentos, listarHistoricoAportes, listarHistoricoInvestimentos, listarProventosPorAtivo, macroDaClasse,
   reativarAtivoInvestimento, registrarAvaliacaoInvestimento, registrarAvaliacaoTotal, registrarOperacaoPorValor, registrarProventoInvestimento, registrarProventosPrevistos,
 } from '../lib/investimentos'
 import type {
-  AportesCarteira, AtivoInvestimento, ClasseAtivo, LinhaAlocacao, LinhaExtratoAtivo, LinhaInstituicao, LinhaLiquidez, Liquidez, MoedaInvestimento, PontoEvolucao, PosicaoInvestimento, ProventoAtivo,
+  AportesCarteira, AtivoInvestimento, PontoProjecao, PremissaProjecao, ClasseAtivo, LinhaAlocacao, LinhaExtratoAtivo, LinhaInstituicao, LinhaLiquidez, Liquidez, MoedaInvestimento, PontoEvolucao, PosicaoInvestimento, ProventoAtivo,
   TipoOperacaoInvestimento, TipoProvento, TotalInvestimento, TotalProventos,
 } from '../lib/investimentos'
 
@@ -65,6 +66,9 @@ export default function Investimentos() {
   const [posicoes, setPosicoes] = useState<PosicaoInvestimento[]>([])
   const [totais, setTotais] = useState<TotalInvestimento[]>([])
   const [historico, setHistorico] = useState<PontoEvolucao[]>([])
+  // projeção até 12/2035 e as premissas por ativo (migration 153); sem ela no banco, o gráfico fica só com o histórico
+  const [projecao, setProjecao] = useState<PontoProjecao[]>([])
+  const [premissas, setPremissas] = useState<PremissaProjecao[]>([])
   // período do gráfico de evolução (proposta de 12/11/2026): 6 e 12 meses saem da mesma leitura de 12; 24 meses só é lido
   // quando o dono escolhe (a leitura do histórico é a mais cara da tela: não dobrar o custo de quem nunca pede 24)
   const [periodoMeses, setPeriodoMeses] = useState<6 | 12 | 24>(12)
@@ -161,6 +165,10 @@ export default function Investimentos() {
       setHistorico24(null) // um lançamento novo muda a série: os 24 meses são lidos de novo se o dono voltar a pedir
       setErro('')
       try { setAlocacao(await listarAlocacaoInvestimentos(familia.id, hojeSP())) } catch { setAlocacao([]) }
+      try {
+        const [proj, prem] = await Promise.all([lerProjecaoInvestimentos(familia.id, hoje, FIM_PROJECAO), lerPremissasProjecao(familia.id, hoje)])
+        setProjecao(proj); setPremissas(prem)
+      } catch { setProjecao([]); setPremissas([]) }
       try { setLiquidez(await listarLiquidezInvestimentos(familia.id, hoje)) } catch { setLiquidez([]) }
       try { setInstituicoes(await listarInstituicoesInvestimentos(familia.id, hoje)); setBancoTemInstituicao(true) }
       catch { setInstituicoes([]); setBancoTemInstituicao(false) }
@@ -468,7 +476,7 @@ export default function Investimentos() {
 
       <section className="mt-8" aria-labelledby="titulo-evolucao-investimentos">
         <h2 id="titulo-evolucao-investimentos" className="mb-1 text-lg font-semibold">Evolução dos investimentos</h2>
-        <p className="mb-3 text-sm text-slate-500">Valor estimado no fechamento de cada mês, por moeda, nos últimos {mesesMostrados} meses, e o aportado (o que você pôs menos o que tirou, como no resumo). Registre avaliações periódicas para acompanhar a valorização real.</p>
+        <p className="mb-3 text-sm text-slate-500">Valor estimado no fechamento de cada mês, por moeda, nos últimos {mesesMostrados} meses, e o aportado (o que você pôs menos o que tirou, como no resumo). O pontilhado simula até dez/2035 com o que há hoje. Registre avaliações periódicas para acompanhar a valorização real.</p>
         {historico.some((p) => p.valorAtual > 0) && (
           <div role="group" aria-label="Período do gráfico" className="mb-3 flex gap-2">
             {([6, 12, 24] as const).map((m) => (
@@ -486,7 +494,8 @@ export default function Investimentos() {
               </div>
             )}
             <div id="painel-evolucao" role={moedasEvolucao.length > 1 ? 'tabpanel' : undefined} aria-label={moedasEvolucao.length > 1 ? `Evolução em ${moedaDaEvolucao}` : undefined}>
-              <GraficoEvolucao key={moedaDaEvolucao} moedaCodigo={moedaDaEvolucao} pontos={historicoDoPeriodo.filter((p) => p.moeda === moedaDaEvolucao)} formatar={moeda} />
+              <GraficoEvolucao key={moedaDaEvolucao} moedaCodigo={moedaDaEvolucao} pontos={historicoDoPeriodo.filter((p) => p.moeda === moedaDaEvolucao)} formatar={moeda}
+                projecao={projecao.filter((p) => p.moeda === moedaDaEvolucao)} premissas={premissas.filter((p) => p.moeda === moedaDaEvolucao)} />
             </div>
           </>
         ) : <p className="rounded-lg border border-dashed border-slate-300 p-5 text-sm text-slate-500">
