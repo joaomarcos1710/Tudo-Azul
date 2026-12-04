@@ -1086,3 +1086,8 @@ Pedido do dono, com prints do "Fluxo de caixa" do Organizze: página limpa com o
 
 **Por quê:** é a regra que o dono consegue conferir com o extrato, e mantém a regra do projeto de o front não somar dinheiro de relatório. Correção por índice (INPC do empréstimo Funcef, IPCA) e inflação real ficaram de fora: o valor em "dinheiro de hoje" usa 4% ao ano fixos, e a tela diz isso.
 
+## Agenda do financiamento imobiliário: SAC estimada com FGTS de 12 parcelas (#483, 04/12/2026)
+
+**Decidido:** carregar no cronograma as 353 parcelas do financiamento imobiliário da Caixa, com a parcela 60 da planilha da Caixa e as demais por SAC sobre o saldo da planilha, com juros e seguro na proporção da parcela 60. O desconto de FGTS (R$ 100,56) vale só nas parcelas 60 a 71, porque o dono informou que são 12 parcelas.
+
+**Por quê:** o contrato é SAC, e fixar a parcela em R$ 1.242,75 levaria a dívida a zerar em 2042, em vez de 2056. A agenda com a amortização do contrato mostra o que o dono confere no extrato. A TR ficou de fora porque a projeção do app não corrige por índice, o que já está registrado nas pendências.
