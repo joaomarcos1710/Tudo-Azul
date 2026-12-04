@@ -39,13 +39,13 @@ describe('GraficoEvolucao', () => {
     expect(screen.queryByText(/R\$ 200,00/)).toBeNull() // 3.200 − 3.000 não aparece em lugar nenhum
   })
 
-  it('tabela com todos os meses, valor atual e aportado', () => {
+  it('tabela com todos os meses e o valor atual', () => {
     montar()
     const linhas = screen.getAllByRole('row').slice(1).map((tr) => Array.from(tr.children).map((td) => td.textContent))
     expect(linhas).toEqual([
-      ['ago. de 26', 'R$ 1.000,00', 'R$ 1.000,00'],
-      ['set. de 26', 'R$ 2.150,00', 'R$ 2.000,00'],
-      ['out. de 26', 'R$ 3.200,00', 'R$ 3.000,00'],
+      ['ago. de 26', 'R$ 1.000,00'],
+      ['set. de 26', 'R$ 2.150,00'],
+      ['out. de 26', 'R$ 3.200,00'],
     ])
   })
 
@@ -104,5 +104,69 @@ describe('GraficoEvolucao', () => {
     expect(linhas).toHaveLength(4)
     expect(linhas.some((t) => /mai|jun/i.test(t))).toBe(false)
     expect(screen.getByRole('img').getAttribute('aria-label')).toContain('valor atual R$ 0,00') // o último mês (zero no fim) continua lá
+  })
+})
+
+// Tabela só com o valor atual (pedido do dono, 04/12/2026, print do iPhone): o aportado fica no gráfico e no "Último mês".
+describe('GraficoEvolucao: tabela', () => {
+  it('colunas Mês e Valor atual, sem o aportado', () => {
+    const { container } = montar()
+    expect(Array.from(container.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual(['Mês', 'Valor atual'])
+    const linhas = Array.from(container.querySelectorAll('tbody tr')).map((tr) => tr.textContent)
+    expect(linhas).toEqual([expect.stringMatching(/^ago.*R\$ 1\.000,00$/), expect.stringMatching(/^set.*R\$ 2\.150,00$/), expect.stringMatching(/^out.*R\$ 3\.200,00$/)])
+    expect(screen.getByText(/Último mês:/).textContent).toContain('aportado R$ 3.000,00')
+  })
+})
+
+// Projeção até dez/2035 (pedido do dono, 04/12/2026): o valor atual continua pontilhado com os números do banco.
+describe('GraficoEvolucao: projeção', () => {
+  const projecao = [
+    { mes: '2026-10-01', moeda: 'BRL' as const, valor: c(320000), valorHoje: c(320000) }, // mês do último ponto real: não se repete
+    { mes: '2026-11-01', moeda: 'BRL' as const, valor: c(330000), valorHoje: c(328900) },
+    { mes: '2026-12-01', moeda: 'BRL' as const, valor: c(340000), valorHoje: c(337800) },
+    { mes: '2027-01-01', moeda: 'BRL' as const, valor: c(350000), valorHoje: c(346600) },
+  ]
+  const premissas = [
+    { ativoId: 'a1', nome: 'Previdência', moeda: 'BRL' as const, taxaAnual: 0.100072, aporteMensal: c(110), historicoDesde: '2013-05-10' },
+    { ativoId: 'a2', nome: 'Ação nova', moeda: 'BRL' as const, taxaAnual: 0, aporteMensal: c(0), historicoDesde: '2026-09-01' },
+  ]
+  const montarComProjecao = () => render(<GraficoEvolucao moedaCodigo="BRL" pontos={pontos} formatar={(v) => reais(v)} projecao={projecao} premissas={premissas} />)
+
+  it('pontilhado do último valor real até o fim da projeção, com legenda própria', () => {
+    const { container } = montarComProjecao()
+    const linha = container.querySelector('[data-testid="linha-projecao"]')!
+    expect(linha.getAttribute('stroke-dasharray')).toBeTruthy()
+    expect(linha.getAttribute('d')!.match(/[ML]/g)).toEqual(['M', 'L', 'L', 'L']) // outubro (real) + 3 meses projetados
+    const legenda = within(screen.getByRole('list', { name: 'Legenda' })).getAllByRole('listitem').map((li) => li.textContent)
+    expect(legenda).toEqual(['Valor atual', 'Aportado', 'Projeção'])
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('projeção de R$ 3.500,00 em janeiro de 2027')
+  })
+
+  it('diz o valor final e em dinheiro de hoje, e de onde vem a linha (premissas do banco)', () => {
+    montarComProjecao()
+    const resumo = screen.getByTestId('resumo-projecao')
+    expect(resumo.textContent).toContain('Projeção em janeiro de 2027: R$ 3.500,00, ou R$ 3.466,00 em dinheiro de hoje')
+    expect(resumo.textContent).toContain('Previdência: 10,0% ao ano, a média da cota desde maio de 2013; aporte de R$ 1,10 por mês')
+    expect(resumo.textContent).toContain('Ação nova: sem rendimento (menos de um ano de histórico de preço); sem aporte')
+  })
+
+  it('na tabela, a projeção entra só em dezembro e no último mês, marcada', () => {
+    const { container } = montarComProjecao()
+    const linhas = Array.from(container.querySelectorAll('tbody tr')).map((r) => r.textContent)
+    expect(linhas.filter((l) => l?.includes('projeção'))).toEqual([
+      expect.stringMatching(/^dez.*26 \(projeção\)R\$ 3\.400,00$/), expect.stringMatching(/^jan.*27 \(projeção\)R\$ 3\.500,00$/),
+    ])
+  })
+
+  it('o cursor num mês projetado mostra a projeção e o valor em dinheiro de hoje', () => {
+    montarComProjecao()
+    const area = screen.getByTestId('area-evolucao') as unknown as SVGRectElement
+    const svg = area.ownerSVGElement as SVGSVGElement
+    svg.getBoundingClientRect = () => ({ left: 0, width: 640, top: 0, height: 220, right: 640, bottom: 220, x: 0, y: 0, toJSON: () => ({}) })
+    fireEvent(area, new MouseEvent('pointermove', { clientX: 639, bubbles: true })) // ponta direita = último mês projetado
+    const dica = screen.getByRole('status')
+    expect(dica.textContent).toContain('(projeção)')
+    expect(dica.textContent).toContain('Projeção: R$ 3.500,00')
+    expect(dica.textContent).toContain('Em dinheiro de hoje: R$ 3.466,00')
   })
 })

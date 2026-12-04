@@ -19,7 +19,7 @@ import type { Cents } from '../lib/format'
 import { Folha } from '../components/ui/Folha'
 import { LinhasMensais } from '../components/graficos/LinhasMensais'
 import { GRAFICO } from '../lib/cores'
-import { historicoDividas } from '../lib/painel'
+import { FIM_PROJECAO, historicoDividas, projecaoDividas } from '../lib/painel'
 import type { HistoricoDividas } from '../lib/painel'
 import { mensagemErroBanco } from '../lib/erros'
 import {
@@ -61,6 +61,8 @@ export default function Dividas() {
   const [arquivadas, setArquivadas] = useState<Divida[]>([])
   // evolução das dívidas (sem cartão, 12 meses; migration 133): opcional, a tela segue sem ela
   const [evolucao, setEvolucao] = useState<HistoricoDividas | 'erro' | null>(null)
+  // projeção até 12/2035 (migration 153); sem ela no banco, ou com erro, o gráfico mostra só o histórico
+  const [projecao, setProjecao] = useState<HistoricoDividas | null>(null)
   // confirmação de arquivar/excluir, aberta dentro do card da própria dívida
   const [confirmando, setConfirmando] = useState<{ tipo: 'arquivar' | 'excluir'; divida: Divida } | null>(null)
 
@@ -80,6 +82,7 @@ export default function Dividas() {
       setDividas(lista)
       setArquivadas(listaArquivadas)
       historicoDividas(familia.id, hoje).then(setEvolucao).catch(() => setEvolucao('erro'))
+      projecaoDividas(familia.id, hoje, FIM_PROJECAO).then(setProjecao).catch(() => setProjecao(null))
       listarCartoesParaVinculo(familia.id).then(setCartoes).catch(() => setCartoes([]))
       // todas as parcelas, até a última: a tela agrupa por dívida (antes, as 12 primeiras de todas juntas escondiam dívidas)
       setParcelas(agenda)
@@ -320,7 +323,7 @@ export default function Dividas() {
               })}
             </ul>
           </section>
-          {evolucao && evolucao !== 'erro' && <EvolucaoDasDividas historico={evolucao} />}
+          {evolucao && evolucao !== 'erro' && <EvolucaoDasDividas historico={evolucao} projecao={projecao} />}
           {evolucao === 'erro' && <p className="mb-8 text-xs text-slate-600">A evolução das dívidas não carregou agora.</p>}
           {agendaFalhou && (
             <div className="mb-4"><Aviso tipo="erro">Não foi possível carregar as próximas parcelas agora. Recarregue a página em instantes.</Aviso></div>
@@ -836,11 +839,22 @@ const MAX_LINHAS_DIVIDA = 4
  * cartão. Saldos do banco (debt_history_monthly); mês antes do cadastro fica vazio. Com mais de 4 dívidas, só o total
  * (também do banco), para não inventar cor nem somar na tela.
  */
-function EvolucaoDasDividas({ historico }: { historico: HistoricoDividas }) {
+function EvolucaoDasDividas({ historico, projecao }: { historico: HistoricoDividas; projecao: HistoricoDividas | null }) {
   const ordenadas = [...historico.dividas].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-  const series = ordenadas.length > 0 && ordenadas.length <= MAX_LINHAS_DIVIDA
-    ? ordenadas.map((d, i) => ({ id: d.id, nome: d.nome, cor: GRAFICO.rosca[i], valores: historico.meses.map((m) => d.porMes.get(m) ?? null) }))
-    : [{ id: 'total', nome: 'Total das dívidas', cor: GRAFICO.rosca[0], valores: historico.meses.map((m) => historico.total.get(m) ?? null) }]
+  // meses da projeção depois do último mês do histórico (o mês atual está nos dois: lá é o saldo de hoje)
+  const ultimoReal = historico.meses[historico.meses.length - 1] ?? ''
+  const mesesProjetados = (projecao?.meses ?? []).filter((m) => m > ultimoReal)
+  const projetada = (id: string) => {
+    const d = projecao?.dividas.find((x) => x.id === id)
+    return d ? mesesProjetados.map((m) => d.porMes.get(m) ?? null) : undefined
+  }
+  const porDivida = ordenadas.length > 0 && ordenadas.length <= MAX_LINHAS_DIVIDA
+  const series = porDivida
+    ? ordenadas.map((d, i) => ({ id: d.id, nome: d.nome, cor: GRAFICO.rosca[i], valores: historico.meses.map((m) => d.porMes.get(m) ?? null), projecao: projetada(d.id) }))
+    // o total projetado só soma (no banco) as dívidas com cronograma: com uma sem, ele ficaria baixo, então não se desenha
+    : [{ id: 'total', nome: 'Total das dívidas', cor: GRAFICO.rosca[0], valores: historico.meses.map((m) => historico.total.get(m) ?? null),
+        projecao: projecao && projecao.dividas.length === historico.dividas.length ? mesesProjetados.map((m) => projecao.total.get(m) ?? null) : undefined }]
+  const comProjecao = mesesProjetados.length > 0 && series.some((x) => x.projecao?.some((v) => v !== null))
   const pontos = Math.max(0, ...series.map((x) => x.valores.filter((v) => v !== null).length))
   if (pontos === 0) return null
   return (
@@ -850,11 +864,12 @@ function EvolucaoDasDividas({ historico }: { historico: HistoricoDividas }) {
         {pontos < 2 ? (
           <p className="text-sm text-slate-600">O gráfico aparece quando houver pelo menos dois meses de saldo. Por enquanto só há o mês atual.</p>
         ) : (
-          <LinhasMensais titulo="Evolução das dívidas" meses={historico.meses} series={series} />
+          <LinhasMensais titulo="Evolução das dívidas" meses={historico.meses} series={series} mesesProjetados={comProjecao ? mesesProjetados : []} />
         )}
         <p className="mt-1 text-xs text-slate-500">
           Saldo devedor no último dia de cada mês, nos últimos 12 meses, sem cartão. O app não calcula juros: o saldo muda com
           os pagamentos e com a correção pelo extrato. Mês antes do cadastro da dívida fica vazio.
+          {comProjecao && ' Pontilhado: projeção até dez/2035 com a taxa do contrato e as parcelas previstas no cronograma, sem correção por índice (INPC, IPCA); dívida sem cronograma não tem projeção.'}
           {ordenadas.length > MAX_LINHAS_DIVIDA && ` São ${ordenadas.length} dívidas: o gráfico mostra o total.`}
         </p>
       </Card>

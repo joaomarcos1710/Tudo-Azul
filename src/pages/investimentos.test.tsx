@@ -2223,7 +2223,8 @@ describe('Investimentos: ordem dos blocos e período da evolução', () => {
     await screen.findByRole('heading', { name: 'Evolução em BRL' })
     const linhas = screen.getAllByRole('row').filter((tr) => /de \d\d/.test(tr.textContent ?? ''))
     expect(linhas).toHaveLength(12)
-    expect(linhas[0].textContent).toContain('R$ 7.777,00') // o líquido do banco, e não o custo de 900,00
+    // a tabela mostra só o valor atual (04/12/2026); o aportado do último mês aparece no "Último mês"
+    expect(screen.getByText(/Último mês:/).textContent).toContain('aportado R$ 7.777,00') // o líquido do banco, e não o custo de 900,00
     expect(screen.queryByText(/custo do que ainda está investido: ele cai a cada resgate/)).toBeNull()
     expect(mock.listarHistoricoAportes).toHaveBeenCalledTimes(1)
   })

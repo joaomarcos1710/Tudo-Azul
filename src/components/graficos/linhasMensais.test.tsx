@@ -30,3 +30,35 @@ describe('LinhasMensais: nome na ponta das linhas', () => {
     }
   })
 })
+
+// Projeção até dez/2035 (pedido do dono, 04/12/2026): cada série continua pontilhada a partir do último mês real.
+describe('LinhasMensais: projeção pontilhada', () => {
+  const meses = ['2026-10', '2026-11', '2026-12']
+  const projetados = ['2027-01', '2027-02', '2027-03']
+  const series = [
+    { id: 'a', nome: 'Empréstimo', cor: '#1d4ed8', valores: [c(300_000), c(200_000), c(100_000)], projecao: [c(60_000), c(20_000), c(0)] },
+    { id: 'b', nome: 'Consignado', cor: '#0f766e', valores: [null, c(500_000), c(450_000)], projecao: [c(400_000), null, null] },
+  ]
+
+  it('um pontilhado por série, saindo do último ponto real; legenda e tabela marcam a projeção', () => {
+    const { container, getByRole } = render(<LinhasMensais titulo="Evolução das dívidas" meses={meses} series={series} mesesProjetados={projetados} />)
+    const pontilhados = Array.from(container.querySelectorAll('[data-testid="linha-projecao"]'))
+    expect(pontilhados).toHaveLength(2)
+    // começa no último mês real (dezembro) e tem um trecho por mês projetado com valor
+    expect(pontilhados[0].getAttribute('d')!.match(/[ML]/g)).toEqual(['M', 'L', 'L', 'L'])
+    expect(pontilhados[1].getAttribute('d')!.match(/[ML]/g)).toEqual(['M', 'L'])
+    expect(pontilhados.every((p) => p.getAttribute('stroke-dasharray'))).toBe(true)
+    expect(getByRole('list', { name: /Legenda/ }).textContent).toContain('Pontilhado: projeção')
+    const linhas = Array.from(container.querySelectorAll('tbody tr')).map((r) => r.textContent)
+    expect(linhas).toEqual([
+      'outubro de 2026R$ 3.000,00—', 'novembro de 2026R$ 2.000,00R$ 5.000,00', 'dezembro de 2026R$ 1.000,00R$ 4.500,00',
+      'janeiro de 2027 (projeção)R$ 600,00R$ 4.000,00', 'fevereiro de 2027 (projeção)R$ 200,00—', 'março de 2027 (projeção)R$ 0,00—',
+    ])
+  })
+
+  it('sem meses projetados, nada pontilhado (como antes)', () => {
+    const { container, getByRole } = render(<LinhasMensais titulo="Evolução das dívidas" meses={meses} series={series} />)
+    expect(container.querySelectorAll('[data-testid="linha-projecao"]')).toHaveLength(0)
+    expect(getByRole('list', { name: /Legenda/ }).textContent).not.toContain('projeção')
+  })
+})

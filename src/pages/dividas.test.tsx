@@ -17,6 +17,7 @@ const mock = vi.hoisted(() => ({
   registrarPagamentoDivida: vi.fn(),
   corrigirSaldoDivida: vi.fn(),
   historicoDividas: vi.fn(),
+  projecaoDividas: vi.fn(),
   listarMovimentosDaDivida: vi.fn(),
   anularCorrecaoDeSaldo: vi.fn(),
   anularPagamentoDaDivida: vi.fn(),
@@ -28,7 +29,7 @@ vi.mock('../lib/FamiliaContext', () => ({
   useFamilia: () => ({ familia: { id: 'h1', nome: 'Casa', papel: 'owner' }, carregando: false, erro: false, recarregar: vi.fn() }),
 }))
 vi.mock('../lib/dividas', async (o) => ({ ...(await o<typeof import('../lib/dividas')>()), listarDividas: mock.listarDividas, renomearDivida: mock.renomearDivida, listarParcelasDivida: mock.listarParcelasDivida, registrarPagamentoDivida: mock.registrarPagamentoDivida, registrarPagamentoParcela: mock.registrarPagamentoParcela, arquivarDivida: mock.arquivarDivida, reativarDivida: mock.reativarDivida, excluirDivida: mock.excluirDivida, definirCategoriaPrincipal: mock.definirCategoriaPrincipal, corrigirSaldoDivida: mock.corrigirSaldoDivida, listarMovimentosDaDivida: mock.listarMovimentosDaDivida, anularCorrecaoDeSaldo: mock.anularCorrecaoDeSaldo, anularPagamentoDaDivida: mock.anularPagamentoDaDivida, definirContratoDivida: mock.definirContratoDivida, listarCartoesParaVinculo: mock.listarCartoesParaVinculo, vincularCartaoDivida: mock.vincularCartaoDivida }))
-vi.mock('../lib/painel', async (o) => ({ ...(await o<typeof import('../lib/painel')>()), historicoDividas: mock.historicoDividas }))
+vi.mock('../lib/painel', async (o) => ({ ...(await o<typeof import('../lib/painel')>()), historicoDividas: mock.historicoDividas, projecaoDividas: mock.projecaoDividas }))
 vi.mock('../lib/contas', async (o) => ({ ...(await o<typeof import('../lib/contas')>()), listarContas: mock.listarContas }))
 vi.mock('../lib/categorias', async (o) => ({ ...(await o<typeof import('../lib/categorias')>()), listarCategorias: mock.listarCategorias }))
 
@@ -53,6 +54,7 @@ const porSituacao = (lista: unknown[], arquivadas: unknown[] = []) =>
 
 beforeEach(() => {
   mock.historicoDividas.mockResolvedValue({ meses: [], total: new Map(), dividas: [] })
+  mock.projecaoDividas.mockResolvedValue({ meses: [], total: new Map(), dividas: [] })
   mock.listarDividas.mockImplementation(porSituacao(ativas()))
   mock.arquivarDivida.mockResolvedValue(undefined)
   mock.reativarDivida.mockResolvedValue(undefined)
@@ -536,6 +538,41 @@ describe('Dívidas', () => {
       const secao = await screen.findByTestId('evolucao-dividas')
       expect(within(within(secao).getByRole('list', { name: /Legenda/ })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Total das dívidas'])
       expect(within(secao).getByText(/São 5 dívidas: o gráfico mostra o total/)).toBeTruthy()
+    })
+
+    // projeção até dez/2035 (pedido do dono, 04/12/2026): cada dívida continua pontilhada com os saldos do banco
+    it('com a projeção do banco, cada dívida com cronograma continua pontilhada; a nota diz de onde vem', async () => {
+      mock.historicoDividas.mockResolvedValue({ meses, total: new Map(), dividas: [
+        divida('d2', 'Consignado', [['2026-10', 13599225], ['2026-11', 13654078]]),
+        divida('d1', 'Financiamento', [['2026-09', 9000000], ['2026-10', 8900000], ['2026-11', 8800000]]),
+      ] })
+      mock.projecaoDividas.mockResolvedValue({ meses: ['2026-11', '2026-12', '2027-01'], total: new Map(), dividas: [
+        divida('d2', 'Consignado', [['2026-11', 13654078], ['2026-12', 13500000], ['2027-01', 13300000]]),
+      ] })
+      render(<Dividas />)
+      const secao = await screen.findByTestId('evolucao-dividas')
+      await waitFor(() => expect(mock.projecaoDividas).toHaveBeenCalledWith('h1', expect.any(String), '2035-12-31'))
+      const pontilhados = await waitFor(() => {
+        const p = Array.from(secao.querySelectorAll('[data-testid="linha-projecao"]')).filter((x) => x.getAttribute('d'))
+        expect(p).toHaveLength(1) // só o consignado tem projeção; o financiamento, sem cronograma, fica sem
+        return p
+      })
+      expect(pontilhados[0].getAttribute('d')!.match(/[ML]/g)).toEqual(['M', 'L', 'L'])
+      expect(within(secao).getByText(/Pontilhado: projeção até dez\/2035 com a taxa do contrato/)).toBeTruthy()
+      const linhas = Array.from(within(secao).getByRole('table').querySelectorAll('tbody tr')).map((r) => r.textContent)
+      expect(linhas.slice(-2)).toEqual(['dezembro de 2026 (projeção)R$ 135.000,00—', 'janeiro de 2027 (projeção)R$ 133.000,00—'])
+    })
+
+    it('se a projeção falhar (ex.: banco sem a migration 153), o histórico aparece sem pontilhado', async () => {
+      mock.historicoDividas.mockResolvedValue({ meses, total: new Map(), dividas: [
+        divida('d1', 'Financiamento', [['2026-09', 9000000], ['2026-10', 8900000], ['2026-11', 8800000]]),
+      ] })
+      mock.projecaoDividas.mockRejectedValue({ code: 'PGRST202' })
+      render(<Dividas />)
+      const secao = await screen.findByTestId('evolucao-dividas')
+      await waitFor(() => expect(mock.projecaoDividas).toHaveBeenCalled())
+      expect(secao.querySelectorAll('[data-testid="linha-projecao"]')).toHaveLength(0)
+      expect(within(secao).queryByText(/Pontilhado/)).toBeNull()
     })
 
     it('se a evolução falhar, o resto da tela segue com um aviso discreto', async () => {
