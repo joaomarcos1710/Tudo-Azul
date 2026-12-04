@@ -25,8 +25,10 @@ Oito agentes só de leitura. Corrigido na #478 (migration 151): gastos por pesso
 
 ## Projeção até 2035 (#481, migration 153, 04/12/2026)
 - [x] Linha pontilhada até dez/2035 em Dívidas (por dívida) e em Investimentos (por moeda), com as premissas na tela.
-- [ ] **Aplicar a migration 153 em produção** (simular, ler o log, aplicar), depois do merge da #481 e com o "pode" do dono. Até lá as telas mostram só o histórico.
-- [ ] Depois de aplicada: gravar os 107 valores de parcela do extrato do empréstimo Funcef (n. 8 a 114) com `debt_schedule_set_amounts` e conferir o cronograma e a projeção na tela.
+- [x] **Aplicar a migration 153 em produção** (feito em 04/12/2026: simulação 47366076343 só com ela pendente; execução 47368942911).
+- [x] Gravar os 107 valores de parcela do extrato do empréstimo Funcef (n. 8 a 114) com `debt_schedule_set_amounts` (04/12/2026; conferido: 107 planejadas, soma 218.658,22; a projeção zera em out/2035, a última parcela).
+- [ ] Conferir as telas Dívidas e Investimentos no celular com a projeção (dono).
+- [ ] Limite visto nos dados reais: ativos cadastrados em nov/2026 (Caixa Seguridade, GGR Covepi, Sanepar, Euro) têm o saldo inicial contado como aporte, e a projeção soma ~R$ 141 por mês que não são aporte recorrente. Melhorar não contando a compra marcada "Saldo inicial" no aporte médio, ou com um aporte mensal previsto por ativo.
 - [ ] Atalho: inflação fixa de 4% ao ano no "dinheiro de hoje" (`investment_projection_monthly`); melhorar quando houver série de IPCA no banco.
 - [ ] Limite: a projeção da dívida não corrige por índice (o empréstimo Funcef é corrigido pelo INPC), então fica abaixo do extrato; melhorar se o dono quiser simular um índice.
 - [ ] Limite: `debt_contract_set` refaz o cronograma com valor único e apaga os valores por parcela; avisar na tela de contrato ou preservar os valores quando isso incomodar.
