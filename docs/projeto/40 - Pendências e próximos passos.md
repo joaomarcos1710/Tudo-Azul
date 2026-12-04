@@ -28,6 +28,9 @@ Oito agentes só de leitura. Corrigido na #478 (migration 151): gastos por pesso
 - [x] **Aplicar a migration 153 em produção** (feito em 04/12/2026: simulação 47366076343 só com ela pendente; execução 47368942911).
 - [x] Gravar os 107 valores de parcela do extrato do empréstimo Funcef (n. 8 a 114) com `debt_schedule_set_amounts` (04/12/2026; conferido: 107 planejadas, soma 218.658,22; a projeção zera em out/2035, a última parcela).
 - [ ] Conferir as telas Dívidas e Investimentos no celular com a projeção (dono).
+- [x] Carregar a agenda do financiamento imobiliário Caixa (04/12/2026, PR #483, só dados): 353 valores, n. 60 a 412; conferido: parcela 60 = R$ 1.242,73, último vencimento 06/04/2056.
+- [ ] Conferir com a Caixa o desconto de FGTS: assumi que são as **12 parcelas 60 a 71** (R$ 100,56 cada). Se começou em outra parcela, recarregar a agenda.
+- [ ] Limite: a agenda do financiamento das parcelas 61 a 412 é estimativa SAC sem TR; o saldo projetado fica abaixo do real e o erro cresce com o tempo. Melhorar quando houver a série da TR ou quando a Caixa enviar a planilha completa.
 - [ ] Limite visto nos dados reais: ativos cadastrados em nov/2026 (Caixa Seguridade, GGR Covepi, Sanepar, Euro) têm o saldo inicial contado como aporte, e a projeção soma ~R$ 141 por mês que não são aporte recorrente. Melhorar não contando a compra marcada "Saldo inicial" no aporte médio, ou com um aporte mensal previsto por ativo.
 - [ ] Atalho: inflação fixa de 4% ao ano no "dinheiro de hoje" (`investment_projection_monthly`); melhorar quando houver série de IPCA no banco.
 - [ ] Limite: a projeção da dívida não corrige por índice (o empréstimo Funcef é corrigido pelo INPC), então fica abaixo do extrato; melhorar se o dono quiser simular um índice.
