@@ -191,12 +191,12 @@ export function GraficoEvolucao({ moedaCodigo, pontos: pontosDoBanco, formatar, 
       <details className="mt-2 text-sm">
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-azul">Ver como tabela</summary>
         <table className="w-full text-left text-xs">
-          <caption className="sr-only">Valor atual e aportado por mês em {moedaCodigo}</caption>
+          {/* só o valor atual (pedido do dono, 04/12/2026): o aportado segue no gráfico e no "Último mês" */}
+          <caption className="sr-only">Valor atual por mês em {moedaCodigo}</caption>
           <thead>
             <tr className="border-b border-slate-200 text-slate-500">
               <th scope="col" className="py-1 font-medium">Mês</th>
               <th scope="col" className="py-1 text-right font-medium">Valor atual</th>
-              <th scope="col" className="py-1 text-right font-medium">Aportado</th>
             </tr>
           </thead>
           <tbody>
@@ -204,14 +204,12 @@ export function GraficoEvolucao({ moedaCodigo, pontos: pontosDoBanco, formatar, 
               <tr key={q.mes} className="border-b border-slate-100">
                 <th scope="row" className="py-1 font-normal capitalize">{mesCurto(q.mes)}</th>
                 <td className="py-1 text-right tabular-nums">{fmt(q.valorAtual)}</td>
-                <td className="py-1 text-right tabular-nums">{fmt(q.aportado)}</td>
               </tr>
             ))}
             {futuroNaTabela.map((q) => (
               <tr key={q.mes} className="border-b border-slate-100 text-slate-500">
                 <th scope="row" className="py-1 font-normal capitalize">{mesCurto(q.mes)} (projeção)</th>
                 <td className="py-1 text-right tabular-nums">{fmt(q.valor)}</td>
-                <td className="py-1 text-right">—</td>
               </tr>
             ))}
           </tbody>

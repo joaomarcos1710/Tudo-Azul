@@ -39,13 +39,13 @@ describe('GraficoEvolucao', () => {
     expect(screen.queryByText(/R\$ 200,00/)).toBeNull() // 3.200 − 3.000 não aparece em lugar nenhum
   })
 
-  it('tabela com todos os meses, valor atual e aportado', () => {
+  it('tabela com todos os meses e o valor atual', () => {
     montar()
     const linhas = screen.getAllByRole('row').slice(1).map((tr) => Array.from(tr.children).map((td) => td.textContent))
     expect(linhas).toEqual([
-      ['ago. de 26', 'R$ 1.000,00', 'R$ 1.000,00'],
-      ['set. de 26', 'R$ 2.150,00', 'R$ 2.000,00'],
-      ['out. de 26', 'R$ 3.200,00', 'R$ 3.000,00'],
+      ['ago. de 26', 'R$ 1.000,00'],
+      ['set. de 26', 'R$ 2.150,00'],
+      ['out. de 26', 'R$ 3.200,00'],
     ])
   })
 
@@ -107,6 +107,17 @@ describe('GraficoEvolucao', () => {
   })
 })
 
+// Tabela só com o valor atual (pedido do dono, 04/12/2026, print do iPhone): o aportado fica no gráfico e no "Último mês".
+describe('GraficoEvolucao: tabela', () => {
+  it('colunas Mês e Valor atual, sem o aportado', () => {
+    const { container } = montar()
+    expect(Array.from(container.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual(['Mês', 'Valor atual'])
+    const linhas = Array.from(container.querySelectorAll('tbody tr')).map((tr) => tr.textContent)
+    expect(linhas).toEqual([expect.stringMatching(/^ago.*R\$ 1\.000,00$/), expect.stringMatching(/^set.*R\$ 2\.150,00$/), expect.stringMatching(/^out.*R\$ 3\.200,00$/)])
+    expect(screen.getByText(/Último mês:/).textContent).toContain('aportado R$ 3.000,00')
+  })
+})
+
 // Projeção até dez/2035 (pedido do dono, 04/12/2026): o valor atual continua pontilhado com os números do banco.
 describe('GraficoEvolucao: projeção', () => {
   const projecao = [
@@ -143,7 +154,7 @@ describe('GraficoEvolucao: projeção', () => {
     const { container } = montarComProjecao()
     const linhas = Array.from(container.querySelectorAll('tbody tr')).map((r) => r.textContent)
     expect(linhas.filter((l) => l?.includes('projeção'))).toEqual([
-      expect.stringMatching(/^dez.*26 \(projeção\)R\$ 3\.400,00—$/), expect.stringMatching(/^jan.*27 \(projeção\)R\$ 3\.500,00—$/),
+      expect.stringMatching(/^dez.*26 \(projeção\)R\$ 3\.400,00$/), expect.stringMatching(/^jan.*27 \(projeção\)R\$ 3\.500,00$/),
     ])
   })
 
