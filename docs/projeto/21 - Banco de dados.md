@@ -689,7 +689,7 @@ Arquivo `20261202120000_card_subscription_change_ends_at_last.sql`. `create or r
 - **Agora:** `end_date = v_prev`, a última ocorrência que ficou na regra (agendada, cancelada ou já parcela), que a função já calculava. Nenhuma cobrança muda.
 - Testes: `149_card_subscription_change_ends_at_last` (6 asserções; sem a migration: duas regras vigentes e total mensal 96,80 em vez de 51,90); `90_card_scheduled_edit` ED25, ED28 e ED29 passaram à regra nova.
 
-## Projeção até 2035 e valor por parcela (migration 153, PR #481, **ainda não aplicada**)
+## Projeção até 2035 e valor por parcela (migration 153, PR #481, **aplicada em 04/12/2026**, execução 47368942911)
 
 Arquivo `20261204120000_projections_and_schedule_amounts.sql`. Quatro funções novas, todas só para `authenticated` (revogadas de `public` e `anon`); `00_audit` atualizado.
 
