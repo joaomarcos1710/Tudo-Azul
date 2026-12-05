@@ -691,6 +691,8 @@ Arquivo `20261202120000_card_subscription_change_ends_at_last.sql`. `create or r
 
 ## Projeção até 2035 e valor por parcela (migration 153, PR #481, **aplicada em 04/12/2026**, execução 47368942911)
 
+- **Dados, sem migration (04/12/2026, PR #483):** `debt_schedule_set_amounts` gravou 353 valores no financiamento imobiliário (n. 60 a 412). A parcela 60 vem da planilha da Caixa; as demais são estimativa SAC. Os valores ficam em `debt_payment_schedule`, status `planned`.
+
 Arquivo `20261204120000_projections_and_schedule_amounts.sql`. Quatro funções novas, todas só para `authenticated` (revogadas de `public` e `anon`); `00_audit` atualizado.
 
 - `debt_schedule_set_amounts(p_debt, p_items jsonb)` (SECURITY DEFINER, trava a dívida): `p_items` = `[{"number": 8, "amount": 2231.47}, …]`, de 1 a 1200 itens. Só empréstimo e financiamento; cada número tem que ser uma parcela **planejada** da dívida, senão nada é gravado (23514). Valor > 0, 2 casas, sem número repetido (22023). Devolve quantas parcelas mudaram. Limite: um `debt_contract_set` depois disso refaz o cronograma com valor único.
